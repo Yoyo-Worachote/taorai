@@ -95,8 +95,7 @@ describe('questions', () => {
   it.each(['csv', 'json'] as const)('round-trips %s', (kind) => {
     const { questions, rejected } = parseImport(kind === 'csv' ? toCsv([q]) : toJson([q]), kind);
     expect(rejected).toBe(0);
-    const { id: _i, createdAt: _c, ...rest } = q;
-    expect(questions).toEqual([rest]);
+    expect(questions).toEqual([{ ...q, id: undefined, createdAt: undefined }]);
   });
   it('neutralises spreadsheet formulas in CSV', () => expect(parseCsvRows(toCsv([q]))[1][5]).toBe('\'=HYPERLINK("x")'));
   it('counts bad rows and rejects nonsense files', () => {

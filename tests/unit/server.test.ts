@@ -284,7 +284,7 @@ describe('AI questions', () => {
     expect(ps[0].state!.secret).toMatchObject({ origin: 'bank', fallbackReason: 'not_configured', text: expect.stringMatching(/[ก-๙]/) });
   });
   it('drops a slow answer when the round has moved on', async () => {
-    let release = (_: string) => {};
+    let release: (s: string) => void = () => {};
     const [a, b, c] = await withWriter(makeWriter('t', () => new Promise<string>((r) => { release = r; })), {});
     await a.ok('generate'); await a.ok('leave'); release(reply({}));
     await new Promise((r) => setTimeout(r, 50));

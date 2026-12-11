@@ -1,0 +1,1 @@
+{ "name": "Taorai เท่าไหร่?", "short_name": "Taorai", "start_url": "/", "display": "standalone", "background_color": "#0d474c", "theme_color": "#0d474c", "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }

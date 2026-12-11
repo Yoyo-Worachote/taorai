@@ -50,11 +50,11 @@ export function toCsv(list: LibraryQuestion[]): string {
   const rows = list.map((q) =>
     [q.text, String(q.answer), q.unit, q.category ?? '', q.difficulty ?? '', q.explanation, q.source, q.tags.join(';'), q.integerOnly ? 'true' : '', new Date(q.createdAt).toISOString()]
       .map((c, i) => csvCell(c, i !== 1)).join(','));
-  return '﻿' + [COLUMNS.join(','), ...rows].join('\r\n') + '\r\n';
+  return '\ufeff' + [COLUMNS.join(','), ...rows].join('\r\n') + '\r\n';
 }
 
 export function parseCsvRows(input: string): string[][] {
-  const s = input.replace(/^﻿/, '');
+  const s = input.replace(/^\ufeff/, '');
   const rows: string[][] = [];
   let row: string[] = [], cell = '', quoted = false;
   for (let i = 0; i < s.length; i++) {
@@ -91,7 +91,7 @@ function collect(rows: unknown[]): ImportResult {
 /** Parse an import file. Throws on malformed JSON; bad rows are only counted. */
 export function parseImport(content: string, kind: 'csv' | 'json'): ImportResult {
   if (kind === 'json') {
-    const data: unknown = JSON.parse(content.replace(/^﻿/, ''));
+    const data: unknown = JSON.parse(content.replace(/^\ufeff/, ''));
     const list = Array.isArray(data) ? data : (data as { questions?: unknown })?.questions;
     if (!Array.isArray(list)) throw new Error('not a list');
     return collect(list);
@@ -107,4 +107,4 @@ export function parseImport(content: string, kind: 'csv' | 'json'): ImportResult
   }));
 }
 
-export const toJson = (list: LibraryQuestion[]): string => JSON.stringify({ questions: list.map(({ id: _id, ...q }) => ({ ...q, createdAt: new Date(q.createdAt).toISOString() })) }, null, 2);
+export const toJson = (list: LibraryQuestion[]): string => JSON.stringify({ questions: list.map((q) => ({ ...q, id: undefined, createdAt: new Date(q.createdAt).toISOString() })) }, null, 2);

@@ -30,7 +30,7 @@ const en = {
   origin_ai: 'AI question', origin_bank: 'Question bank', origin_custom: 'Written by the setter',
   bank_not_configured: 'From the built-in question bank, not AI.', bank_unavailable: 'The AI could not supply a question, so this one is from the built-in question bank.',
 
-  roundOf: 'Round {n} of {total}', setterIs: 'Setter: {name}', youSet: 'You are the setter',
+  roundOf: 'Round {n} of {total}', setterIs: 'Setter: {name}', youSet: 'You are the setter', setter: 'Setter',
   step_prepare: 'Question', step_guessing: 'Guess', step_betting: 'Bet', step_answer: 'Answer',
   prepWait: '{name} is choosing a question', prepWaitSub: 'You will guess as soon as it is ready.', setterOffline: '{name} is offline.', house: 'Use a question from the bank instead', waitOrHost: 'The host can continue without them.',
   prepTitle: 'Choose your question', prepSub: 'Only you can see this. You will not guess or bet this round.',
@@ -85,7 +85,7 @@ const th: Record<Key, string> = {
   origin_ai: 'คำถามจาก AI', origin_bank: 'คลังคำถาม', origin_custom: 'คนตั้งโจทย์เขียนเอง',
   bank_not_configured: 'มาจากคลังคำถามในเกม ไม่ได้มาจาก AI', bank_unavailable: 'AI ตั้งคำถามไม่สำเร็จ ข้อนี้จึงมาจากคลังคำถามในเกม',
 
-  roundOf: 'รอบ {n} จาก {total}', setterIs: 'คนตั้งโจทย์: {name}', youSet: 'คุณเป็นคนตั้งโจทย์',
+  roundOf: 'รอบ {n} จาก {total}', setterIs: 'คนตั้งโจทย์: {name}', youSet: 'คุณเป็นคนตั้งโจทย์', setter: 'ตั้งโจทย์',
   step_prepare: 'โจทย์', step_guessing: 'ทาย', step_betting: 'ลงหมาก', step_answer: 'เฉลย',
   prepWait: '{name} กำลังเลือกคำถาม', prepWaitSub: 'พร้อมเมื่อไหร่ได้ทายกันเลย', setterOffline: '{name} ออฟไลน์อยู่', house: 'ใช้คำถามจากคลังแทน', waitOrHost: 'หัวห้องกดเล่นต่อได้โดยไม่ต้องรอ',
   prepTitle: 'เลือกคำถามของคุณ', prepSub: 'มีแค่คุณที่เห็นหน้านี้ รอบนี้คุณไม่ต้องทายและไม่ต้องลงหมาก',

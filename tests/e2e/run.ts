@@ -245,6 +245,39 @@ try {
   await ann.page.getByLabel('Search').fill(''); await look(ann, '30-library');
   ok('library: add, duplicate, edit, delete, search, export and import CSV/JSON');
 
+  // ---- a full table: ten players, long names, huge numbers
+  const big = await person('Host', 'en', 1280, 800), tiny = await person('Tiny', 'en', 320, 640);
+  await big.page.goto(base); await big.page.getByRole('button', { name: 'Create a room' }).click();
+  await big.page.getByLabel('Your name').fill('WWWWWWWWWWWWWWWWWWWW'); await big.page.getByRole('dialog').getByRole('button', { name: 'Create a room' }).click();
+  await big.page.locator('.field', { hasText: 'Questions' }).locator('select').selectOption('custom');
+  await big.page.locator('.field', { hasText: 'Time to guess' }).locator('select').selectOption('120');
+  const room = (await big.page.locator('.room-code').innerText()).trim();
+  await tiny.page.goto(`${base}/r/${room}`); await tiny.page.getByLabel('Your name').fill('MMMMMMMMMMMMMMMMMMMM'); await tiny.page.getByRole('button', { name: 'Join a room' }).click();
+  await tiny.page.locator('.lobby').waitFor();
+  const bots = await Promise.all(Array.from({ length: 8 }, async (_, i) => {
+    const ws = new WebSocket(base.replace('http', 'ws') + '/ws');
+    await new Promise((r) => { ws.onopen = r; });
+    let n = 0;
+    const bot = (type: string, payload: unknown): void => ws.send(JSON.stringify({ id: ++n, type, payload }));
+    bot('join', { code: room, name: `Long player name ${i}` });
+    return { ws, bot, i };
+  }));
+  await big.page.locator('.roster li').nth(9).waitFor(); await look(big, '40-ten-lobby'); await look(tiny, '40-ten-lobby');
+  await big.page.getByRole('button', { name: /Start/ }).click();
+  await big.page.locator('textarea[name=text]').fill('A very long question '.repeat(14)); await big.page.getByLabel('Correct answer').fill('999999999999'); await big.page.getByLabel('Unit').fill('kilometres per hour per second squared');
+  await big.page.getByRole('button', { name: 'Preview question' }).click(); await big.page.getByRole('button', { name: 'Start the round' }).click();
+  await tiny.page.locator('#guess').fill('-123456789012345'); await tiny.page.locator('.countdown b').waitFor(); assert(Number(await tiny.page.locator('.countdown b').innerText()) > 90); await look(tiny, '41-ten-guess'); await tiny.page.locator('.guess-form .primary').click();
+  for (const b of bots) b.bot('guess', { value: (b.i + 1) * 111111111111.5, lock: true });
+  await big.page.getByRole('button', { name: 'Open betting' }).click();
+  await tiny.page.locator('button.slot-body').first().click(); await tiny.page.locator('.take').waitFor(); await look(tiny, '42-ten-bet'); await look(big, '42-ten-bet');
+  await tiny.page.locator('.area-head .primary').click();
+  for (const b of bots) b.bot('bet', { slots: ['low', 'low'], lock: true });
+  await big.page.getByRole('button', { name: 'Reveal the answer' }).click();
+  await tiny.page.locator('.answer').waitFor(); await look(tiny, '43-ten-results'); await look(big, '43-ten-results');
+  for (const b of bots) b.ws.close();
+  all.push(big, tiny);
+  ok('ten players with long names and huge numbers fit on every screen');
+
   for (const p of all) assert.deepEqual(p.problems, [], `${p.name}: browser errors`);
   ok('no browser errors on any screen');
   console.log(`\nE2E passed: ${steps.length} checks. Screenshots in test-results/`);

@@ -23,6 +23,7 @@ export function Lobby({ view }: { view: RoomView }): ReactNode {
         <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => say(t('copied')), () => say(t('copyFailed', { link }), true)) ?? say(t('copyFailed', { link }), true)}>{t('copyLink')}</button>
       </section>
 
+      <div className="stack">
       <section className="card">
         <h2>{t('players')} <span className="count">{view.players.length}</span></h2>
         <ul className="roster">
@@ -51,12 +52,14 @@ export function Lobby({ view }: { view: RoomView }): ReactNode {
         </div>
       </section>
 
-      <SettingsPanel view={view} canEdit={me.isHost} />
-
       <section className="card">
         <div className="page-head"><h2>{t('rotation')}</h2>{me.isHost && <button type="button" className="link" disabled={busy} onClick={() => run(() => send('shuffle'))}>{t('shuffle')}</button>}</div>
         <ol className="rotation">{view.rotation.map((id, i) => <li key={i}><span>{i + 1}</span><PlayerTag view={view} id={id} /></li>)}</ol>
       </section>
+      </div>
+
+      <div className="stack">
+      <SettingsPanel view={view} canEdit={me.isHost} />
 
       {view.history.length > 0 && (
         <section className="card">
@@ -64,6 +67,7 @@ export function Lobby({ view }: { view: RoomView }): ReactNode {
           <ul className="plain">{view.history.map((g) => <li key={g.endedAt}>{t('pastGame', { n: g.rounds, name: g.standings.filter((s) => s.rank === 1).map((s) => s.name).join(', ') })}</li>)}</ul>
         </section>
       )}
+      </div>
     </main>
   );
 }

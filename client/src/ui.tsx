@@ -10,6 +10,7 @@ const navListeners = new Set<() => void>();
 export function navigate(path: string): void {
   if (path !== location.pathname) history.pushState(null, '', path);
   window.scrollTo(0, 0);
+  hush();
   for (const f of navListeners) f();
 }
 window.addEventListener('popstate', () => { for (const f of navListeners) f(); });
@@ -26,6 +27,7 @@ export function say(text: string, bad = false): void {
   toastTimer = setTimeout(() => { toast = null; for (const f of toastListeners) f(); }, 5000);
   for (const f of toastListeners) f();
 }
+export function hush(): void { toast = null; for (const f of toastListeners) f(); }
 export function sayError(e: unknown): void { say(errorText(e instanceof NetError ? e.message : 'OTHER'), true); }
 
 export function Toast(): ReactNode {
@@ -172,7 +174,7 @@ export function Board({ view, slots, unit, bets, mine = [], winning, autoLocked 
         const backers = Object.entries(bets ?? {}).map(([id, list]) => ({ id, n: list.filter((x) => x === slot.id).length })).filter((b) => b.n > 0);
         const body = (
           <>
-            <span className="slot-value">{low ? t('allTooHigh') : formatNumber(slot.value!, unit)}{!low && unit && <small>{unit}</small>}</span>
+            <span className={`slot-value ${!low && formatNumber(slot.value!).length > 10 ? 'long' : ''}`}>{low ? t('allTooHigh') : formatNumber(slot.value!, unit)}{!low && unit && <small>{unit}</small>}</span>
             <span className="slot-people">
               {low ? <span className="slot-note">{t('allTooHighSub')}</span> : slot.playerIds.map((id) => (
                 <span key={id}><PlayerTag view={view} id={id} />{autoLocked.includes(id) && <i className="badge">{t('autoLocked')}</i>}</span>
@@ -232,7 +234,7 @@ export function Presence({ view, p }: { view: RoomView; p: PublicPlayer }): Reac
   return (
     <span className="presence">
       {p.isHost && <i className="badge">{t('host')}</i>}
-      {view.phase !== 'lobby' && view.phase !== 'final' && p.id === view.setterId && <i className="badge set">{t('step_prepare')}</i>}
+      {view.phase !== 'lobby' && view.phase !== 'final' && p.id === view.setterId && <i className="badge set">{t('setter')}</i>}
       {p.left ? <i className="badge dim">{t('left')}</i> : !p.connected ? <i className="badge dim">{t('offline')}</i> : view.phase !== 'lobby' && !p.inGame ? <i className="badge dim">{t('watching')}</i> : null}
     </span>
   );

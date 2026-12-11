@@ -1,0 +1,10 @@
+# Optional one-click blueprint for Render's free plan. See docs/DEPLOYMENT.md for its limits.
+services:
+  - type: web
+    name: taorai
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"

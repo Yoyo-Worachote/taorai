@@ -22,7 +22,7 @@ export function Results({ view }: { view: RoomView }): ReactNode {
       <section className="question-card answer-card">
         <p className="question small">{q.text}</p>
         <p className="answer-label">{t('theAnswer')}</p>
-        <p className="answer">{formatNumber(q.answer, q.unit)} <small>{q.unit}</small></p>
+        <p className={`answer ${formatNumber(q.answer).length > 12 ? 'long' : ''}`}>{formatNumber(q.answer, q.unit)} <small>{q.unit}</small></p>
         {q.explanation && <p className="why">{q.explanation}</p>}
         <QuestionMeta q={q} />
         {q.source && <p className="meta">{t('source')}: {q.source}</p>}

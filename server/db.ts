@@ -6,6 +6,8 @@ import type { LibraryQuestion, Question } from '../shared/types.ts';
 import type { Room } from './room.ts';
 
 export const LIBRARY_MAX = 500;
+/** Everyone's questions together, so strangers cannot fill the disk. */
+export const LIBRARY_TOTAL_MAX = 100_000;
 type NewQuestion = Question & { tags: string[] };
 
 export class Db {
@@ -36,11 +38,12 @@ export class Db {
   /** Adds as many as the owner's limit allows and returns the ones stored. */
   addQuestions(owner: string, list: NewQuestion[], now: number): LibraryQuestion[] {
     const have = Number(this.db.prepare('SELECT count(*) AS n FROM library WHERE owner = ?').get(owner)!.n);
+    const total = Number(this.db.prepare('SELECT count(*) AS n FROM library').get()!.n);
     const add = this.db.prepare('INSERT INTO library VALUES (?, ?, ?, ?)');
     const stored: LibraryQuestion[] = [];
     this.db.exec('BEGIN');
     try {
-      for (const q of list.slice(0, Math.max(0, LIBRARY_MAX - have))) {
+      for (const q of list.slice(0, Math.max(0, Math.min(LIBRARY_MAX - have, LIBRARY_TOTAL_MAX - total)))) {
         const id = randomUUID();
         add.run(id, owner, JSON.stringify(q), now);
         stored.push({ ...q, id, createdAt: now });

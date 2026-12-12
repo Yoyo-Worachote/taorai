@@ -17,3 +17,6 @@
 | Late joiners watch until the next game | Keeps the fixed rotation fair. |
 | Third question mode, "Setter chooses" | Small addition: allows AI and custom in one game. |
 | AI answers flagged ambiguous or low-confidence are rejected | The model is asked to rate itself; the setter still reviews every question. |
+| Anthropic refusal fallback on for current Claude models only | Recommended for these models; others would reject the setting. A refusal that remains still falls back to the bank. |
+| `start.cmd` sets `NODE_USE_ENV_PROXY=1` when `HTTPS_PROXY` is set | Node ignores proxy variables otherwise, so AI calls failed behind a company proxy. Node versions without the feature ignore the variable. |
+| AI key asked for by `render.yaml` with `sync: false` | Render prompts for it once and stores it; the repository never holds it. |

@@ -88,12 +88,18 @@ export function makeWriter(name: string, complete: Complete): QuestionWriter {
   };
 }
 
-function anthropicComplete(apiKey: string, model: string): Complete {
-  const client = new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 1 });
+/** Models that accept server-side refusal fallbacks (`fallbacks: 'default'`). Others run without them. */
+const FALLBACK_MODELS = new Set(['claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5', 'claude-fable-5-1', 'claude-fable-5-2']);
+
+function anthropicComplete(apiKey: string, model: string, baseURL?: string): Complete {
+  const client = new Anthropic({ apiKey, baseURL: baseURL || undefined, timeout: TIMEOUT_MS, maxRetries: 1 });
+  const fallback = FALLBACK_MODELS.has(model);
   return async (system, user) => {
-    const res = await client.messages.create({
+    // If the model declines, the API retries on a fallback model in the same call; a remaining refusal uses the bank.
+    const res = await client.beta.messages.create({
       model, max_tokens: 8000, system, messages: [{ role: 'user', content: user }],
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
+      ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
     });
     if (res.stop_reason !== 'end_turn') throw new Error(`stopped: ${res.stop_reason}`);
     return res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
@@ -121,7 +127,7 @@ export function chatCompletionsComplete(baseUrl: string, apiKey: string, model: 
 export function writerFromEnv(env: NodeJS.ProcessEnv): QuestionWriter | null {
   if (env.ANTHROPIC_API_KEY) {
     const model = env.AI_MODEL || 'claude-opus-5-5';
-    return makeWriter(`anthropic:${model}`, anthropicComplete(env.ANTHROPIC_API_KEY, model));
+    return makeWriter(`anthropic:${model}`, anthropicComplete(env.ANTHROPIC_API_KEY, model, env.ANTHROPIC_BASE_URL));
   }
   if (env.AI_BASE_URL && env.AI_MODEL) return makeWriter(`chat:${env.AI_MODEL}`, chatCompletionsComplete(env.AI_BASE_URL, env.AI_API_KEY ?? '', env.AI_MODEL));
   return null;

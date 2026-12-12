@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { CATEGORIES, DIFFICULTIES, MARKERS, type CategoryChoice, type DifficultyChoice, type RoomView, type RoundQuestion, type SlotId } from '../../shared/types.ts';
+import { CATEGORIES, DIFFICULTIES, MARKERS, REVEAL_MS, SHOWDOWN_MS, type CategoryChoice, type DifficultyChoice, type RoomView, type RoundQuestion, type SlotId } from '../../shared/types.ts';
 import { formatNumber, parseNumber } from '../../shared/numbers.ts';
 import { send } from './net.ts';
 import { addQuestions } from './library.ts';
@@ -159,7 +159,10 @@ export function QuestionMeta({ q }: { q: Pick<RoundQuestion, 'unit' | 'category'
 
 function QuestionCard({ view }: { view: RoomView }): ReactNode {
   const q = view.question!;
-  const total = (view.phase === 'guessing' ? view.settings.guessSeconds : view.phase === 'betting' ? view.settings.betSeconds : 0) * 1000;
+  const total = view.phase === 'guessing' ? view.settings.guessSeconds * 1000
+    : view.phase === 'betting' ? view.settings.betSeconds * 1000
+    : view.phase === 'reveal' ? REVEAL_MS
+    : view.phase === 'showdown' ? SHOWDOWN_MS : 0;
   return (
     <section className="question-card">
       <h1 className="question">{q.text}</h1>

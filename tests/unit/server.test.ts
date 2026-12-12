@@ -250,6 +250,35 @@ describe('AI questions', () => {
     status = 500; await expect(c('s', 'u')).rejects.toThrow('HTTP 500');
     fake.close();
   });
+  it('sends a structured, fallback-enabled request to Anthropic and reads the reply (local stub, no real key)', async () => {
+    const seen: { url: string; key: string; beta: string; body: Record<string, unknown> }[] = [];
+    let answer: object = { stop_reason: 'end_turn', content: [{ type: 'text', text: reply({}) }] };
+    const fake = createServer((rq, rs) => {
+      let raw = '';
+      rq.on('data', (c) => { raw += c; });
+      rq.on('end', () => {
+        seen.push({ url: rq.url ?? '', key: String(rq.headers.authorization), beta: String(rq.headers['anthropic-beta'] ?? ''), body: JSON.parse(raw) });
+        rs.writeHead(200, { 'content-type': 'application/json' });
+        rs.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'm', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 }, ...answer }));
+      });
+    });
+    await new Promise<void>((r) => fake.listen(0, r));
+    const base = `http://127.0.0.1:${(fake.address() as AddressInfo).port}`;
+    const req = { category: 'food', difficulty: 'easy', language: 'en', avoid: [] } as const;
+    const q = await writerFromEnv({ ANTHROPIC_API_KEY: 'test-key', ANTHROPIC_BASE_URL: base })!.write({ ...req, avoid: [] });
+    expect(q).toMatchObject({ answer: 12.5, unit: 'm', origin: 'ai' });
+    expect(seen[0].url).toMatch(/^\/v1\/messages/);
+    expect(seen[0].key).toBe('Bearer test-key');
+    expect(seen[0].beta).toContain('server-side-fallback-2026-07-01');
+    expect(seen[0].body).toMatchObject({ model: 'claude-opus-5-5', fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema' } } });
+    expect(seen[0].body).not.toHaveProperty('thinking');
+    // A model without server-side fallbacks gets none; a refusal is an error (the hub then uses the bank).
+    answer = { stop_reason: 'refusal', content: [] };
+    await expect(writerFromEnv({ ANTHROPIC_API_KEY: 'test-key', ANTHROPIC_BASE_URL: base, AI_MODEL: 'claude-haiku-5-5' })!.write({ ...req, avoid: [] })).rejects.toThrow('refusal');
+    expect(seen.at(-1)!.body).not.toHaveProperty('fallbacks');
+    expect(seen.at(-1)!.beta).toBe('');
+    fake.close();
+  });
   it('is off without configuration', () => {
     expect(writerFromEnv({})).toBeNull();
     expect(writerFromEnv({ ANTHROPIC_API_KEY: 'k' })!.name).toContain('anthropic');

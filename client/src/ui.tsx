@@ -140,7 +140,7 @@ export function Countdown({ deadline, total }: { deadline: number; total: number
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(i); }, []);
   const left = Math.max(0, deadline - now - clockOffset);
   return (
-    <div className={`countdown ${left < 10_000 ? 'hurry' : ''}`} role="timer">
+    <div className={`countdown ${left < Math.min(10_000, total / 2) ? 'hurry' : ''}`} role="timer">
       <span className="tape" style={{ width: `${Math.min(100, (left / total) * 100)}%` }} />
       <b>{Math.ceil(left / 1000)}</b>
     </div>

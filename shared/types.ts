@@ -53,6 +53,10 @@ export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 10;
 export const MAX_ROUNDS = 50;
 export const MARKERS = 2;
+/** How long the estimates stay on show before betting opens by itself. */
+export const REVEAL_MS = 8_000;
+/** How long locked bets stay on show before the answer is revealed by itself. */
+export const SHOWDOWN_MS = 20_000;
 export const NAME_MAX = 20;
 export const ROUND_OPTIONS = [4, 6, 8, 10, 12, 15, 20];
 export const TIMER_OPTIONS = [0, 30, 60, 90, 120, 180];

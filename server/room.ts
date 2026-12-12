@@ -7,7 +7,7 @@ import { buildRotation, buildSlots, findWinningSlot, rankByScore, redealRotation
 import { cleanNumber, parseNumber } from '../shared/numbers.ts';
 import { cleanQuestion } from '../shared/questions.ts';
 import {
-  CATEGORIES, DEFAULT_SETTINGS, DIFFICULTIES, MARKERS, MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, NAME_MAX, TIMER_OPTIONS,
+  CATEGORIES, DEFAULT_SETTINGS, DIFFICULTIES, MARKERS, MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, NAME_MAX, REVEAL_MS, SHOWDOWN_MS, TIMER_OPTIONS,
   type CategoryChoice, type DifficultyChoice, type GameRecord, type Phase, type PlayerStats, type RoomView, type RoundQuestion,
   type RoundResult, type Settings, type Slot, type SlotId,
 } from '../shared/types.ts';
@@ -22,8 +22,7 @@ const fail = (code: string): never => { throw new GameError(code); };
 export const AWAY_MS = 45_000;
 /** Host role moves on after this long offline. */
 export const HOST_GRACE_MS = 30_000;
-export const REVEAL_MS = 8_000;
-export const SHOWDOWN_MS = 20_000;
+export { REVEAL_MS, SHOWDOWN_MS };
 const HISTORY_MAX = 10;
 
 export interface Player {

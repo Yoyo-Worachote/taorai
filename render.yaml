@@ -4,6 +4,8 @@ services:
     name: taorai
     runtime: docker
     plan: free
+    # Closest region to Thailand: lower delay for players there.
+    region: singapore
     healthCheckPath: /healthz
     envVars:
       - key: TRUST_PROXY
